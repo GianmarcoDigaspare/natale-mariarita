@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173d2e">
+<title>Natale sotto da Mariarita</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+  :root {
+    --green-900: #173d2e;
+    --green-700: #1f5a41;
+    --green-100: #e2efe7;
+    --red-700: #a3231c;
+    --red-600: #c0342b;
+    --red-100: #f9e3e0;
+    --gold: #c9a227;
+    --gold-100: #f6ecc9;
+    --cream: #fbf6ec;
+    --card: #ffffff;
+    --ink: #22201c;
+    --muted: #6b665c;
+    --line: #e7dfd0;
+    --radius: 16px;
+    --nav-h: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--ink);
+    background: var(--cream);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; margin: 0; }
+  button, input, select { font: inherit; color: inherit; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--green-900), var(--green-700));
+    color: #fff;
+    padding: calc(20px + env(safe-area-inset-top)) 20px 22px;
+    border-bottom: 4px solid var(--gold);
+  }
+  header h1 { font-size: 1.5rem; line-height: 1.15; position: relative; }
+  header .sub { position: relative; margin-top: 10px; display: flex; align-items: baseline; gap: 8px; color: #d9e8df; font-size: .9rem; }
+  header .sub strong { font-size: 1.35rem; color: #fff; font-variant-numeric: tabular-nums; }
+  .snow { position: absolute; inset: 0; pointer-events: none; }
+  .snow i {
+    position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,.75);
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(160px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .view > h2 { font-size: 1.25rem; margin: 4px 0 4px; color: var(--green-900); }
+  .hint { color: var(--muted); font-size: .9rem; margin: 0 0 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(60,40,10,.04);
+  }
+  .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .card-head h3 { font-size: 1.1rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .empty { text-align: center; color: var(--muted); padding: 22px 12px; font-size: .95rem; }
+  .empty span { display: block; font-size: 2rem; margin-bottom: 6px; }
+
+  /* ---------- Forms ---------- */
+  label.field { display: block; font-size: .85rem; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+  input[type=text], select {
+    width: 100%; min-height: 48px; margin-top: 4px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    background: #fff; font-size: 16px; color: var(--ink);
+  }
+  input[type=text]:focus, select:focus, button:focus-visible, .chip input:focus-visible + span {
+    outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--gold);
+  }
+  .row { display: flex; gap: 8px; align-items: stretch; }
+  .row input { flex: 1; min-width: 0; margin-top: 0; }
+  .btn {
+    min-height: 48px; padding: 0 18px;
+    border: 0; border-radius: 12px;
+    background: var(--red-600); color: #fff; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:active { background: var(--red-700); }
+  .btn.block { width: 100%; }
+  .btn.green { background: var(--green-700); }
+  .btn.ghost { background: transparent; color: var(--green-700); border: 1.5px solid var(--green-700); }
+  .btn.danger-ghost { background: transparent; color: var(--red-700); border: 1.5px solid var(--red-100); font-weight: 600; }
+  .icon-btn {
+    width: 44px; height: 44px; flex: none;
+    border: 0; border-radius: 10px; background: transparent;
+    font-size: 1.05rem; cursor: pointer; color: var(--muted);
+  }
+  .icon-btn:active { background: var(--line); }
+  .error { color: var(--red-700); font-size: .88rem; font-weight: 600; margin: -4px 0 10px; min-height: 0; }
+
+  /* ---------- Chips (toggle) ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip { position: relative; display: inline-flex; }
+  .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 14px;
+    border: 1.5px solid var(--line); border-radius: 999px;
+    background: #fff; color: var(--muted); font-weight: 600; font-size: .95rem;
+    user-select: none;
+  }
+  .chip input:checked + span { background: var(--green-700); border-color: var(--green-700); color: #fff; }
+  .chip input:checked + span::before { content: "✓"; font-weight: 800; }
+
+  /* ---------- Persone ---------- */
+  .member { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid var(--line); }
+  .member .name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .member select { width: auto; max-width: 42%; min-height: 40px; margin: 0; padding: 4px 8px; font-size: .85rem; color: var(--muted); }
+  .add-member { margin-top: 10px; }
+  .badge { font-size: .78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--gold-100); color: #6d5607; white-space: nowrap; }
+
+  /* ---------- Pasti ---------- */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat { background: var(--cream); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .stat b { display: block; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--muted); font-size: .75rem; }
+  .stat.hl { background: var(--green-100); }
+  .stat.hl b { color: var(--green-900); }
+  .group-label { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 0; }
+  .warn { background: var(--red-100); color: var(--red-700); border-radius: 12px; padding: 10px 12px; font-size: .9rem; font-weight: 600; margin-bottom: 12px; }
+
+  /* ---------- Scontrini ---------- */
+  .receipt { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .receipt:first-child { border-top: 0; }
+  .receipt .info { flex: 1; min-width: 0; }
+  .receipt .info b { display: block; overflow-wrap: anywhere; }
+  .receipt .info small { color: var(--muted); }
+  .receipt .amt { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* ---------- Conti ---------- */
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: .95rem; }
+  .kv span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .saldo { margin-top: 10px; padding: 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; }
+  .saldo.pos { background: var(--green-100); color: var(--green-900); }
+  .saldo.neg { background: var(--red-100); color: var(--red-700); }
+  .saldo.zero { background: var(--cream); color: var(--muted); }
+  .saldo span:last-child { font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--green-700); font-weight: 600; font-size: .9rem; min-height: 44px; display: flex; align-items: center; }
+  details .kv { font-size: .88rem; color: var(--muted); }
+  .pay { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .pay:first-child { border-top: 0; }
+  .pay .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .pay .who b { color: var(--red-700); }
+  .pay .who i { font-style: normal; font-weight: 700; color: var(--green-900); }
+  .pay .amt { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .actions { display: grid; gap: 10px; margin-top: 6px; }
+
+  /* ---------- Bottom nav ---------- */
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: #fff; border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+    display: flex; justify-content: center;
+  }
+  nav .inner { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 640px; }
+  nav button {
+    height: var(--nav-h); border: 0; background: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: .72rem; font-weight: 700; color: var(--muted);
+  }
+  nav button .ico { font-size: 1.35rem; line-height: 1; filter: grayscale(.9); opacity: .7; }
+  nav button[aria-current=page] { color: var(--red-700); }
+  nav button[aria-current=page] .ico { filter: none; opacity: 1; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green-900); color: #fff; padding: 10px 16px; border-radius: 999px;
+    font-size: .9rem; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s; z-index: 20; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="snow" aria-hidden="true">
+    <i style="left:6%;animation-duration:7s"></i><i style="left:18%;animation-duration:9s;animation-delay:-3s"></i>
+    <i style="left:31%;animation-duration:6s;animation-delay:-1s"></i><i style="left:44%;animation-duration:10s;animation-delay:-6s"></i>
+    <i style="left:58%;animation-duration:8s;animation-delay:-2s"></i><i style="left:70%;animation-duration:7s;animation-delay:-5s"></i>
+    <i style="left:83%;animation-duration:9s;animation-delay:-4s"></i><i style="left:94%;animation-duration:6s;animation-delay:-2s"></i>
+  </div>
+  <h1>🎄 Natale sotto da Mariarita</h1>
+  <div class="sub">Speso in tutto <strong id="grandTotal">0,00 €</strong></div>
+</header>
+
+<main>
+  <!-- PERSONE -->
+  <section class="view active" id="view-persone" aria-labelledby="h-persone">
+    <h2 id="h-persone">Persone e famiglie</h2>
+    <p class="hint">Crea le famiglie e aggiungi chi c'è. I conti finali si fanno per famiglia.</p>
+    <form class="card" data-form="family">
+      <label class="field" for="newFamily" style="margin-bottom:6px">Nuova famiglia</label>
+      <div class="row">
+        <input type="text" id="newFamily" placeholder="es. Famiglia Enzo" autocomplete="off" maxlength="40">
+        <button class="btn green" type="submit">Crea</button>
+      </div>
+    </form>
+    <div id="peopleList"></div>
+  </section>
+
+  <!-- PASTI -->
+  <section class="view" id="view-pasti" aria-labelledby="h-pasti">
+    <h2 id="h-pasti">Chi c'era a tavola</h2>
+    <p class="hint">Tocca un nome per segnare presente o assente a ogni pasto.</p>
+    <div id="mealsList"></div>
+  </section>
+
+  <!-- SCONTRINI -->
+  <section class="view" id="view-scontrini" aria-labelledby="h-scontrini">
+    <h2 id="h-scontrini">Scontrini</h2>
+    <p class="hint">Chi ha pagato, quanto e per quale pasto.</p>
+    <form class="card" data-form="receipt" novalidate>
+      <label class="field">Importo (€)
+        <input type="text" id="rAmount" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      </label>
+      <label class="field">Chi ha pagato
+        <select id="rPayer"></select>
+      </label>
+      <div class="field" role="group" aria-label="Per quale pasto">Per quale pasto
+        <div class="chips" id="rMeals"></div>
+        <span style="font-weight:400;font-size:.8rem">Se ne scegli più di uno, l'importo si divide in parti uguali tra i pasti.</span>
+      </div>
+      <label class="field">Nota (facoltativa)
+        <input type="text" id="rDesc" placeholder="es. Pesce, Conad, vino…" autocomplete="off" maxlength="60">
+      </label>
+      <p class="error" id="rError" role="alert"></p>
+      <button class="btn block" type="submit">Aggiungi scontrino</button>
+    </form>
+    <div class="card" id="receiptsList"></div>
+  </section>
+
+  <!-- CONTI -->
+  <section class="view" id="view-conti" aria-labelledby="h-conti">
+    <h2 id="h-conti">I conti</h2>
+    <p class="hint">Spesa a testa per pasto, quota di ogni famiglia e chi deve dare a chi.</p>
+    <div id="summary"></div>
+  </section>
+</main>
+
+<nav aria-label="Sezioni">
+  <div class="inner">
+    <button data-tab="persone" aria-current="page"><span class="ico">👨‍👩‍👧</span>Persone</button>
+    <button data-tab="pasti"><span class="ico">🍽️</span>Pasti</button>
+    <button data-tab="scontrini"><span class="ico">🧾</span>Scontrini</button>
+    <button data-tab="conti"><span class="ico">🎁</span>Conti</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var MEALS = [
+    { id: 'vigilia', name: 'Cena della Vigilia', short: 'Vigilia', icon: '🌟' },
+    { id: 'pranzo',  name: 'Pranzo di Natale',   short: 'Pranzo',  icon: '🎄' },
+    { id: 'cena',    name: 'Cena di Natale',     short: 'Cena',    icon: '🕯️' }
+  ];
+  var KEY = 'natale-mariarita-v1';
+  var eur = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- Stato ----------
+  var state = load();
+
+  function blank() {
+    return { families: [], people: [], receipts: [], presence: { vigilia: {}, pranzo: {}, cena: {} } };
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.people && s.families && s.receipts && s.presence) {
+        MEALS.forEach(function (m) { if (!s.presence[m.id]) s.presence[m.id] = {}; });
+        return s;
+      }
+    } catch (e) {}
+    return blank();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function person(id) { return state.people.filter(function (p) { return p.id === id; })[0]; }
+  function family(id) { return state.families.filter(function (f) { return f.id === id; })[0]; }
+  function membersOf(fid) { return state.people.filter(function (p) { return (p.familyId || null) === fid; }); }
+
+  // ---------- Calcoli ----------
+  function compute() {
+    var meals = {};
+    MEALS.forEach(function (m) {
+      var present = state.people.filter(function (p) { return state.presence[m.id][p.id]; });
+      meals[m.id] = { total: 0, present: present, count: present.length, perHead: 0 };
+    });
+    var paid = {}, grand = 0;
+    state.receipts.forEach(function (r) {
+      grand += r.amount;
+      paid[r.payerId] = (paid[r.payerId] || 0) + r.amount;
+      r.meals.forEach(function (mid) { if (meals[mid]) meals[mid].total += r.amount / r.meals.length; });
+    });
+    MEALS.forEach(function (m) {
+      var x = meals[m.id];
+      x.perHead = x.count ? x.total / x.count : 0;
+    });
+
+    // Gruppi: ogni famiglia + ogni persona senza famiglia fa gruppo a sé
+    var groups = state.families.map(function (f) {
+      return { name: f.name, members: membersOf(f.id) };
+    }).filter(function (g) { return g.members.length; });
+    membersOf(null).forEach(function (p) { groups.push({ name: p.name, members: [p], single: true }); });
+
+    groups.forEach(function (g) {
+      g.share = 0; g.paid = 0; g.byMeal = {};
+      MEALS.forEach(function (m) {
+        var n = g.members.filter(function (p) { return state.presence[m.id][p.id]; }).length;
+        g.byMeal[m.id] = { n: n, cost: n * meals[m.id].perHead };
+        g.share += g.byMeal[m.id].cost;
+      });
+      g.members.forEach(function (p) { g.paid += paid[p.id] || 0; });
+      g.balance = g.paid - g.share;
+    });
+
+    // Chi deve dare a chi (numero minimo di passaggi, approccio greedy)
+    var deb = [], cred = [];
+    groups.forEach(function (g) {
+      var c = Math.round(g.balance * 100);
+      if (c < 0) deb.push({ name: g.name, c: -c });
+      if (c > 0) cred.push({ name: g.name, c: c });
+    });
+    deb.sort(function (a, b) { return b.c - a.c; });
+    cred.sort(function (a, b) { return b.c - a.c; });
+    var transfers = [], i = 0, j = 0;
+    while (i < deb.length && j < cred.length) {
+      var x = Math.min(deb[i].c, cred[j].c);
+      if (x > 0) transfers.push({ from: deb[i].name, to: cred[j].name, amount: x / 100 });
+      deb[i].c -= x; cred[j].c -= x;
+      if (deb[i].c === 0) i++;
+      if (cred[j].c === 0) j++;
+    }
+    var orphan = MEALS.filter(function (m) { return meals[m.id].total > 0 && !meals[m.id].count; });
+    return { meals: meals, groups: groups, transfers: transfers, grand: grand, orphan: orphan };
+  }
+
+  // ---------- Render ----------
+  function render() {
+    var c = compute();
+    $('grandTotal').textContent = eur.format(c.grand);
+    renderPeople();
+    renderMeals(c);
+    renderReceipts();
+    renderSummary(c);
+  }
+
+  function familyOptions(selected) {
+    var h = '<option value="">Senza famiglia</option>';
+    state.families.forEach(function (f) {
+      h += '<option value="' + f.id + '"' + (f.id === selected ? ' selected' : '') + '>' + esc(f.name) + '</option>';
+    });
+    return h;
+  }
+  function memberRows(list) {
+    return list.map(function (p) {
+      return '<div class="member"><span class="name">' + esc(p.name) + '</span>' +
+        '<select data-chg="move" data-id="' + p.id + '" aria-label="Famiglia di ' + esc(p.name) + '">' + familyOptions(p.familyId) + '</select>' +
+        '<button class="icon-btn" data-act="del-person" data-id="' + p.id + '" aria-label="Elimina ' + esc(p.name) + '">✕</button></div>';
+    }).join('');
+  }
+  function addMemberForm(fid) {
+    return '<form class="row add-member" data-form="person" data-fid="' + fid + '">' +
+      '<input type="text" placeholder="Aggiungi nome" autocomplete="off" maxlength="30" aria-label="Nome persona">' +
+      '<button class="btn ghost" type="submit">Aggiungi</button></form>';
+  }
+  function renderPeople() {
+    var h = '';
+    state.families.forEach(function (f) {
+      var ms = membersOf(f.id);
+      h += '<div class="card"><div class="card-head"><h3>' + esc(f.name) + '</h3>' +
+        '<span class="badge">' + ms.length + (ms.length === 1 ? ' persona' : ' persone') + '</span>' +
+        '<button class="icon-btn" data-act="ren-family" data-id="' + f.id + '" aria-label="Rinomina ' + esc(f.name) + '">✏️</button>' +
+        '<button class="icon-btn" data-act="del-family" data-id="' + f.id + '" aria-label="Elimina ' + esc(f.name) + '">🗑️</button></div>' +
+        memberRows(ms) + addMemberForm(f.id) + '</div>';
+    });
+    var singles = membersOf(null);
+    h += '<div class="card"><div class="card-head"><h3>Senza famiglia</h3>' +
+      '<span class="badge">ognuno per sé</span></div>' +
+      memberRows(singles) + addMemberForm('') + '</div>';
+    $('peopleList').innerHTML = h;
+  }
+
+  function renderMeals(c) {
+    if (!state.people.length) {
+      $('mealsList').innerHTML = '<div class="card empty"><span>🪑</span>Aggiungi prima le persone nella sezione <b>Persone</b>.</div>';
+      return;
+    }
+    var h = '';
+    MEALS.forEach(function (m) {
+      var x = c.meals[m.id];
+      h += '<div class="card"><div class="card-head"><h3>' + m.icon + ' ' + m.name + '</h3></div>' +
+        '<div class="stats">' +
+        '<div class="stat"><b>' + x.count + '</b><small>presenti</small></div>' +
+        '<div class="stat"><b>' + eur.format(x.total) + '</b><small>spesa</small></div>' +
+        '<div class="stat hl"><b>' + eur.format(x.perHead) + '</b><small>a testa</small></div></div>';
+      if (x.total > 0 && !x.count) h += '<div class="warn">Ci sono spese ma nessun presente: segna chi c\'era.</div>';
+      h += '<div class="row"><button class="btn ghost" style="flex:1" data-act="all" data-meal="' + m.id + '">Tutti</button>' +
+        '<button class="btn ghost" style="flex:1" data-act="none" data-meal="' + m.id + '">Nessuno</button></div>';
+      var blocks = state.families.map(function (f) { return { label: f.name, list: membersOf(f.id) }; });
+      blocks.push({ label: 'Senza famiglia', list: membersOf(null) });
+      blocks.forEach(function (b) {
+        if (!b.list.length) return;
+        h += '<p class="group-label">' + esc(b.label) + '</p><div class="chips">';
+        b.list.forEach(function (p) {
+          h += '<label class="chip"><input type="checkbox" data-chg="presence" data-meal="' + m.id + '" data-id="' + p.id + '"' +
+            (state.presence[m.id][p.id] ? ' checked' : '') + '><span>' + esc(p.name) + '</span></label>';
+        });
+        h += '</div>';
+      });
+      h += '</div>';
+    });
+    $('mealsList').innerHTML = h;
+  }
+
+  function renderReceipts() {
+    // select pagatore (mantiene la scelta corrente)
+    var sel = $('rPayer'), cur = sel.value, h = '<option value="">Scegli…</option>';
+    state.families.forEach(function (f) {
+      var ms = membersOf(f.id);
+      if (!ms.length) return;
+      h += '<optgroup label="' + esc(f.name) + '">' + ms.map(opt).join('') + '</optgroup>';
+    });
+    var s = membersOf(null);
+    if (s.length) h += '<optgroup label="Senza famiglia">' + s.map(opt).join('') + '</optgroup>';
+    function opt(p) { return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }
+    sel.innerHTML = h;
+    if (person(cur)) sel.value = cur;
+
+    if (!$('rMeals').children.length) {
+      $('rMeals').innerHTML = MEALS.map(function (m) {
+        return '<label class="chip"><input type="checkbox" value="' + m.id + '"><span>' + m.short + '</span></label>';
+      }).join('');
+    }
+
+    if (!state.receipts.length) {
+      $('receiptsList').innerHTML = '<div class="empty"><span>🧾</span>Nessuno scontrino ancora.</div>';
+      return;
+    }
+    $('receiptsList').innerHTML = state.receipts.slice().reverse().map(function (r) {
+      var p = person(r.payerId);
+      var ml = r.meals.map(function (id) {
+        return MEALS.filter(function (m) { return m.id === id; })[0].short;
+      }).join(' + ');
+      return '<div class="receipt"><div class="info"><b>' + esc(r.desc || 'Scontrino') + '</b>' +
+        '<small>' + esc(p ? p.name : '?') + ' · ' + ml + '</small></div>' +
+        '<span class="amt">' + eur.format(r.amount) + '</span>' +
+        '<button class="icon-btn" data-act="del-receipt" data-id="' + r.id + '" aria-label="Elimina scontrino">🗑️</button></div>';
+    }).join('');
+  }
+
+  function renderSummary(c) {
+    var h = '';
+    if (!state.people.length || !state.receipts.length) {
+      h += '<div class="card empty"><span>🎅</span>Aggiungi persone e almeno uno scontrino per vedere i conti.</div>';
+    } else {
+      // A testa per pasto
+      h += '<div class="card"><div class="card-head"><h3>A testa per pasto</h3></div>';
+      MEALS.forEach(function (m) {
+        var x = c.meals[m.id];
+        h += '<div class="kv"><span>' + m.icon + ' ' + m.name + ' <small style="color:var(--muted)">(' +
+          eur.format(x.total) + ' / ' + x.count + ')</small></span><span>' + eur.format(x.perHead) + '</span></div>';
+      });
+      h += '</div>';
+      if (c.orphan.length) {
+        h += '<div class="warn">Spese senza presenti: ' + c.orphan.map(function (m) { return m.name; }).join(', ') +
+          '. Segna chi c\'era nella sezione Pasti, altrimenti i conti non tornano.</div>';
+      }
+
+      // Chi deve dare a chi
+      h += '<div class="card"><div class="card-head"><h3>Chi deve dare a chi</h3></div>';
+      if (!c.transfers.length) h += '<div class="empty" style="padding:8px"><span>🤝</span>Tutti in pari!</div>';
+      c.transfers.forEach(function (t) {
+        h += '<div class="pay"><span class="who"><b>' + esc(t.from) + '</b> → <i>' + esc(t.to) + '</i></span>' +
+          '<span class="amt">' + eur.format(t.amount) + '</span></div>';
+      });
+      h += '</div>';
+
+      // Per famiglia
+      c.groups.forEach(function (g) {
+        var cents = Math.round(g.balance * 100);
+        var cls = cents > 0 ? 'pos' : cents < 0 ? 'neg' : 'zero';
+        var lbl = cents > 0 ? 'Deve ricevere' : cents < 0 ? 'Deve dare' : 'In pari';
+        h += '<div class="card"><div class="card-head"><h3>' + esc(g.name) + '</h3>' +
+          (g.single ? '' : '<span class="badge">' + g.members.length + (g.members.length === 1 ? ' persona' : ' persone') + '</span>') + '</div>' +
+          '<div class="kv"><span>Quota da pagare</span><span>' + eur.format(g.share) + '</span></div>' +
+          '<div class="kv"><span>Ha già pagato</span><span>' + eur.format(g.paid) + '</span></div>' +
+          '<div class="saldo ' + cls + '"><span>' + lbl + '</span><span>' + eur.format(Math.abs(cents) / 100) + '</span></div>' +
+          '<details><summary>Dettaglio per pasto</summary>';
+        MEALS.forEach(function (m) {
+          var b = g.byMeal[m.id];
+          h += '<div class="kv"><span>' + m.short + ': ' + b.n + ' × ' + eur.format(c.meals[m.id].perHead) + '</span><span>' + eur.format(b.cost) + '</span></div>';
+        });
+        h += '</details></div>';
+      });
+      h += '<div class="actions"><button class="btn green block" data-act="share">Condividi riepilogo</button></div>';
+    }
+    h += '<div class="actions" style="margin-top:14px"><button class="btn danger-ghost block" data-act="reset">Cancella tutto e ricomincia</button></div>';
+    $('summary').innerHTML = h;
+  }
+
+  function summaryText() {
+    var c = compute(), t = '🎄 Natale sotto da Mariarita\nTotale speso: ' + eur.format(c.grand) + '\n\nA TESTA\n';
+    MEALS.forEach(function (m) {
+      t += m.name + ': ' + eur.format(c.meals[m.id].perHead) + ' (' + c.meals[m.id].count + ' presenti)\n';
+    });
+    t += '\nFAMIGLIE\n';
+    c.groups.forEach(function (g) {
+      t += g.name + ': quota ' + eur.format(g.share) + ', pagato ' + eur.format(g.paid) + '\n';
+    });
+    t += '\nCHI DEVE DARE A CHI\n';
+    if (!c.transfers.length) t += 'Tutti in pari!\n';
+    c.transfers.forEach(function (x) { t += x.from + ' → ' + x.to + ': ' + eur.format(x.amount) + '\n'; });
+    return t;
+  }
+
+  // ---------- Azioni ----------
+  var toastTimer;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+  function commit() { save(); render(); }
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target, kind = form.getAttribute('data-form');
+    if (!kind) return;
+    e.preventDefault();
+
+    if (kind === 'family') {
+      var name = $('newFamily').value.trim();
+      if (!name) { $('newFamily').focus(); return; }
+      state.families.push({ id: uid(), name: name });
+      $('newFamily').value = '';
+      commit();
+      var forms = document.querySelectorAll('form[data-form=person]');
+      var target = forms[state.families.length - 1];
+      if (target) target.querySelector('input').focus();
+    }
+
+    if (kind === 'person') {
+      var inp = form.querySelector('input'), n = inp.value.trim(), fid = form.getAttribute('data-fid') || null;
+      if (!n) { inp.focus(); return; }
+      var p = { id: uid(), name: n, familyId: fid };
+      state.people.push(p);
+      MEALS.forEach(function (m) { state.presence[m.id][p.id] = true; }); // presente a tutto di default
+      commit();
+      var again = document.querySelector('form[data-form=person][data-fid="' + (fid || '') + '"] input');
+      if (again) again.focus();
+    }
+
+    if (kind === 'receipt') {
+      var amount = parseFloat($('rAmount').value.replace(/\s/g, '').replace(',', '.'));
+      var payer = $('rPayer').value;
+      var meals = [].slice.call($('rMeals').querySelectorAll('input:checked')).map(function (i) { return i.value; });
+      var err = '';
+      if (!state.people.length) err = 'Aggiungi prima le persone nella sezione Persone.';
+      else if (!isFinite(amount) || amount <= 0) { err = 'Inserisci un importo valido, es. 45,50.'; $('rAmount').focus(); }
+      else if (!payer) { err = 'Scegli chi ha pagato.'; $('rPayer').focus(); }
+      else if (!meals.length) err = 'Scegli almeno un pasto.';
+      $('rError').textContent = err;
+      if (err) return;
+      state.receipts.push({ id: uid(), amount: Math.round(amount * 100) / 100, payerId: payer, meals: meals, desc: $('rDesc').value.trim() });
+      $('rAmount').value = ''; $('rDesc').value = '';
+      commit();
+      toast('Scontrino aggiunto');
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target, kind = t.getAttribute('data-chg');
+    if (kind === 'presence') {
+      state.presence[t.getAttribute('data-meal')][t.getAttribute('data-id')] = t.checked;
+      commit();
+    }
+    if (kind === 'move') {
+      var p = person(t.getAttribute('data-id'));
+      if (p) { p.familyId = t.value || null; commit(); }
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest('[data-tab]');
+    if (tab) { showTab(tab.getAttribute('data-tab')); return; }
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), meal = b.getAttribute('data-meal');
+
+    if (act === 'del-person') {
+      var p = person(id);
+      if (state.receipts.some(function (r) { return r.payerId === id; })) {
+        toast(p.name + ' ha scontrini registrati: elimina prima quelli.'); return;
+      }
+      if (!confirm('Eliminare ' + p.name + '?')) return;
+      state.people = state.people.filter(function (x) { return x.id !== id; });
+      MEALS.forEach(function (m) { delete state.presence[m.id][id]; });
+      commit();
+    }
+    if (act === 'ren-family') {
+      var f = family(id), nn = prompt('Nome della famiglia', f.name);
+      if (nn && nn.trim()) { f.name = nn.trim().slice(0, 40); commit(); }
+    }
+    if (act === 'del-family') {
+      var fam = family(id);
+      if (!confirm('Eliminare "' + fam.name + '"? Le persone restano, ma senza famiglia.')) return;
+      state.people.forEach(function (x) { if (x.familyId === id) x.familyId = null; });
+      state.families = state.families.filter(function (x) { return x.id !== id; });
+      commit();
+    }
+    if (act === 'all' || act === 'none') {
+      state.people.forEach(function (x) { state.presence[meal][x.id] = act === 'all'; });
+      commit();
+    }
+    if (act === 'del-receipt') {
+      if (!confirm('Eliminare questo scontrino?')) return;
+      state.receipts = state.receipts.filter(function (r) { return r.id !== id; });
+      commit();
+    }
+    if (act === 'share') {
+      var text = summaryText();
+      if (navigator.share) {
+        navigator.share({ title: 'Natale sotto da Mariarita', text: text }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('Riepilogo copiato'); }, function () { prompt('Copia il riepilogo', text); });
+      } else {
+        prompt('Copia il riepilogo', text);
+      }
+    }
+    if (act === 'reset') {
+      if (!confirm('Cancellare persone, presenze e scontrini? Non si può annullare.')) return;
+      state = blank();
+      commit();
+      showTab('persone');
+    }
+  });
+
+  function showTab(name) {
+    [].forEach.call(document.querySelectorAll('.view'), function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
+    [].forEach.call(document.querySelectorAll('nav button'), function (b) {
+      if (b.getAttribute('data-tab') === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
